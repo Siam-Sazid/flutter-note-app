@@ -38,11 +38,11 @@ The project is built using **Clean Architecture** to ensure maintainability and 
 |:---:|:---:|:---:|
 | <img src="assets/screenshots/1.jpeg" width="200"> | <img src="assets/screenshots/2.jpeg" width="200"> | <img src="assets/screenshots/3.jpeg" width="200"> |
 
-| Home (Loading) | Home (List) | Home (Empty) |
+| Incorrect Password | Home (Empty) | Add Note |
 |:---:|:---:|:---:|
 | <img src="assets/screenshots/4.jpeg" width="200"> | <img src="assets/screenshots/5.jpeg" width="200"> | <img src="assets/screenshots/6.jpeg" width="200"> |
 
-| Add Note | Edit Note | Delete Dialog |
+| Home (List) | Edit Note | Home (List) |
 |:---:|:---:|:---:|
 | <img src="assets/screenshots/7.jpeg" width="200"> | <img src="assets/screenshots/8.jpeg" width="200"> | <img src="assets/screenshots/9.jpeg" width="200"> |
 
