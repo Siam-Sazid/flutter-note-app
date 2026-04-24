@@ -13,4 +13,11 @@ class NoteRepositoryImpl implements INoteRepository {
   @override
   Future<void> createNote(String title, String description) =>
       _dataSource.createNote(title, description);
+
+  @override
+  Future<void> updateNote(String id, String title, String description) =>
+      _dataSource.updateNote(id, title, description);
+
+  @override
+  Future<void> deleteNote(String id) => _dataSource.deleteNote(id);
 }

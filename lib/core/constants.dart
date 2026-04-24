@@ -1,4 +1,4 @@
 class AppConstants {
-  static const String supabaseUrl = 'YOUR_SUPABASE_URL';
-  static const String supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+  static const String baseUrl = 'https://tysnyyurodxrhtzwhoak.supabase.co';
+  static const String supabaseAnonKey = 'sb_publishable_dciGVMwSXkliayJv09VoaQ_2pHUc7gD';
 }

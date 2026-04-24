@@ -3,6 +3,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../../core/utils/app_colors.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/custom_button.dart';
 
 class RegisterPage extends HookConsumerWidget {
   const RegisterPage({super.key});
@@ -13,6 +16,10 @@ class RegisterPage extends HookConsumerWidget {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final authState = ref.watch(authControllerProvider);
+    
+    final nameLocalError = useState<String?>(null);
+    final emailLocalError = useState<String?>(null);
+    final passwordLocalError = useState<String?>(null);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Register')),
@@ -22,27 +29,52 @@ class RegisterPage extends HookConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextField(
+              const SizedBox(height: 20),
+              const Icon(Icons.note_alt, size: 100, color: Colors.blue),
+              const SizedBox(height: 30),
+              CustomTextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
+                label: 'Name',
+                errorText: nameLocalError.value,
               ),
               const SizedBox(height: 20),
-              TextField(
+              CustomTextField(
                 controller: emailController,
-                decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                label: 'Email',
+                errorText: emailLocalError.value,
               ),
               const SizedBox(height: 20),
-              TextField(
+              CustomTextField(
                 controller: passwordController,
-                decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder()),
-                obscureText: true,
+                label: 'Password',
+                isPassword: true,
+                errorText: passwordLocalError.value,
               ),
               const SizedBox(height: 30),
-              if (authState.isLoading)
-                const CircularProgressIndicator()
-              else
-                ElevatedButton(
-                  onPressed: () async {
+              CustomButton(
+                text: 'Register',
+                isLoading: authState.isLoading,
+                onPressed: () async {
+                  // Reset local errors
+                  nameLocalError.value = null;
+                  emailLocalError.value = null;
+                  passwordLocalError.value = null;
+
+                  bool hasError = false;
+                  if (nameController.text.isEmpty) {
+                    nameLocalError.value = 'Please enter name';
+                    hasError = true;
+                  }
+                  if (emailController.text.isEmpty) {
+                    emailLocalError.value = 'Please enter email';
+                    hasError = true;
+                  }
+                  if (passwordController.text.isEmpty) {
+                    passwordLocalError.value = 'Please enter password';
+                    hasError = true;
+                  }
+
+                  if (!hasError) {
                     await ref.read(authControllerProvider.notifier).signUp(
                           emailController.text,
                           passwordController.text,
@@ -53,10 +85,9 @@ class RegisterPage extends HookConsumerWidget {
                         SnackBar(content: Text(ref.read(authControllerProvider).error.toString())),
                       );
                     }
-                  },
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                  child: const Text('Register'),
-                ),
+                  }
+                },
+              ),
               TextButton(
                 onPressed: () => context.go('/login'),
                 child: const Text('Already have an account? Login'),

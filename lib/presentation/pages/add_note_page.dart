@@ -3,50 +3,94 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../providers/notes_provider.dart';
+import '../../domain/entities/note_entity.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/custom_button.dart';
 
 class AddNotePage extends HookConsumerWidget {
-  const AddNotePage({super.key});
+  final NoteEntity? note;
+  const AddNotePage({super.key, this.note});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titleController = useTextEditingController();
-    final descriptionController = useTextEditingController();
+    final titleController = useTextEditingController(text: note?.title);
+    final descriptionController = useTextEditingController(text: note?.description);
     final noteState = ref.watch(noteControllerProvider);
+    
+    final titleLocalError = useState<String?>(null);
+    final descriptionLocalError = useState<String?>(null);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Note')),
+      appBar: AppBar(title: Text(note == null ? 'Add Note' : 'Edit Note')),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: descriptionController,
-              decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
-              maxLines: 5,
-            ),
-            const SizedBox(height: 30),
-            if (noteState.isLoading)
-              const CircularProgressIndicator()
-            else
-              ElevatedButton(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              CustomTextField(
+                controller: titleController,
+                label: 'Title',
+                errorText: titleLocalError.value,
+              ),
+              const SizedBox(height: 20),
+              CustomTextField(
+                controller: descriptionController,
+                label: 'Description',
+                maxLines: 5,
+                errorText: descriptionLocalError.value,
+              ),
+              const SizedBox(height: 30),
+              CustomButton(
+                text: note == null ? 'Save Note' : 'Update Note',
+                isLoading: noteState.isLoading,
                 onPressed: () async {
-                  if (titleController.text.isNotEmpty && descriptionController.text.isNotEmpty) {
-                    await ref.read(noteControllerProvider.notifier).addNote(
-                          titleController.text,
-                          descriptionController.text,
+                  // Reset local errors
+                  titleLocalError.value = null;
+                  descriptionLocalError.value = null;
+
+                  bool hasError = false;
+                  if (titleController.text.isEmpty) {
+                    titleLocalError.value = 'Please enter title';
+                    hasError = true;
+                  }
+                  if (descriptionController.text.isEmpty) {
+                    descriptionLocalError.value = 'Please enter description';
+                    hasError = true;
+                  }
+
+                  if (!hasError) {
+                    final notifier = ref.read(noteControllerProvider.notifier);
+                    if (note == null) {
+                      await notifier.addNote(
+                            titleController.text,
+                            descriptionController.text,
+                          );
+                    } else {
+                      await notifier.updateNote(
+                            note!.id,
+                            titleController.text,
+                            descriptionController.text,
+                          );
+                    }
+                    
+                    final currentState = ref.read(noteControllerProvider);
+                    if (currentState.hasError) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Error: ${currentState.error}'),
+                            backgroundColor: Colors.red,
+                          ),
                         );
-                    if (context.mounted) context.pop();
+                      }
+                    } else {
+                      if (context.mounted) context.pop();
+                    }
                   }
                 },
-                style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                child: const Text('Save Note'),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -10,7 +10,7 @@ void main() async {
 
   // Initialize Supabase
   await Supabase.initialize(
-    url: AppConstants.supabaseUrl,
+    url: AppConstants.baseUrl,
     anonKey: AppConstants.supabaseAnonKey,
   );
 

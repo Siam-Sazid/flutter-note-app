@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +7,7 @@ import '../pages/register_page.dart';
 import '../pages/home_page.dart';
 import '../pages/add_note_page.dart';
 import 'auth_provider.dart';
+import '../../domain/entities/note_entity.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError();
@@ -67,7 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/add-note',
-        builder: (context, state) => const AddNotePage(),
+        builder: (context, state) {
+          final note = state.extra as NoteEntity?;
+          return AddNotePage(note: note);
+        },
       ),
     ],
   );

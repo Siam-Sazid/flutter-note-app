@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../domain/entities/user_entity.dart';
 import 'supabase_provider.dart';
+import 'usecase_providers.dart';
 
 final authStateProvider = StreamProvider<UserEntity?>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges();
@@ -17,17 +18,17 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
 
   Future<void> signIn(String email, String password) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _ref.read(authRepositoryProvider).signIn(email, password));
+    state = await AsyncValue.guard(() => _ref.read(signInUseCaseProvider).call(email, password));
   }
 
   Future<void> signUp(String email, String password, String name) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _ref.read(authRepositoryProvider).signUp(email, password, name));
+    state = await AsyncValue.guard(() => _ref.read(signUpUseCaseProvider).call(email, password, name));
   }
 
   Future<void> signOut() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _ref.read(authRepositoryProvider).signOut());
+    state = await AsyncValue.guard(() => _ref.read(signOutUseCaseProvider).call());
   }
 }
 

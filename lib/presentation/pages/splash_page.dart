@@ -13,7 +13,7 @@ class SplashPage extends HookConsumerWidget {
       Future.delayed(const Duration(seconds: 3), () async {
         final prefs = ref.read(sharedPreferencesProvider);
         await prefs.setBool('has_seen_splash', true);
-        // Refresh the provider to trigger redirect
+
         ref.read(hasSeenSplashProvider.notifier).state = true;
       });
       return null;
@@ -25,18 +25,16 @@ class SplashPage extends HookConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.note_alt, size: 100, color: Colors.blue),
-            SPOACING_H_20,
+            const SizedBox(height: 20),
             Text(
               'Notes App',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 20),
-            CircularProgressIndicator(),
+            // SizedBox(height: 20),
+            // CircularProgressIndicator(),
           ],
         ),
       ),
     );
   }
 }
-
-const SPOACING_H_20 = SizedBox(height: 20);
